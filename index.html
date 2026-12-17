@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>بنيان | Bunyan</title>
+<meta name="theme-color" content="#D98A85">
+<meta name="description" content="بنيان — الأقسام والحرفيون والمحلات وسوق بنيان">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" type="image/svg+xml" href="/icon.svg">
+<link rel="apple-touch-icon" href="/icon.svg">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="بنيان">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<style>
+:root{--pink:#D98A85;--pink-light:#F2B6B2;--pink-soft:#FDF3F2;--pink-line:#F8DAD7;--ink:#1A1A1A;--muted:#8A8A8A;--line:#F2F2F2;--r:14px;--sh:0 2px 10px rgba(217,138,133,.14);--sb:env(safe-area-inset-bottom)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;background:#fff;color:var(--ink);padding-bottom:calc(76px + var(--sb));-webkit-font-smoothing:antialiased}
+button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
+input,textarea,select{font:inherit;width:100%;padding:12px 14px;border:1px solid var(--pink-line);border-radius:12px;background:var(--pink-soft);color:var(--ink);outline:none}
+input:focus,textarea:focus,select:focus{border-color:var(--pink);background:#fff}
+textarea{min-height:76px;resize:vertical}
+label{display:block;font-size:13px;font-weight:700;margin:0 0 6px}
+img{max-width:100%;display:block}
+a{color:inherit;text-decoration:none}
+.topbar{position:sticky;top:0;z-index:70;background:#fff;display:flex;align-items:center;gap:8px;padding:9px 12px;border-bottom:1px solid var(--pink-line)}
+.topbar .logo{flex:1;text-align:center;font-weight:900;font-size:19px;color:var(--pink);letter-spacing:.5px;line-height:1.1}
+.topbar .logo small{display:block;font-size:9px;font-weight:600;color:var(--muted);letter-spacing:2px}
+.icon-btn{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;font-size:19px;color:var(--pink);background:var(--pink-soft);flex:0 0 40px}
+.top-avatar{width:38px;height:38px;border-radius:12px;overflow:hidden;background:var(--pink-soft);display:grid;place-items:center;color:var(--pink);font-weight:900;font-size:16px;flex:0 0 38px;border:1px solid var(--pink-line);padding:0}
+.top-avatar img{width:100%;height:100%;object-fit:cover}
+.searchbar{position:sticky;top:58px;z-index:69;background:#fff;padding:8px 12px;border-bottom:1px solid var(--pink-line);display:flex;gap:8px;align-items:center}
+.searchbar input{padding:10px 16px;border-radius:999px}
+.searchbar .clr{width:36px;height:36px;flex:0 0 36px;border-radius:50%;background:var(--pink-soft);color:var(--pink);display:grid;place-items:center;font-size:15px}
+.slider{position:relative;overflow:hidden;height:168px;background:linear-gradient(135deg,var(--pink-light),var(--pink))}
+.slider-track{display:flex;height:100%;width:max-content;direction:ltr;animation:slide 34s linear infinite}
+.slider:hover .slider-track,.slider:active .slider-track{animation-play-state:paused}
+@keyframes slide{from{transform:translateX(-50%)}to{transform:translateX(0)}}
+.slide{width:78vw;max-width:400px;height:100%;flex:0 0 auto;margin:0 5px;position:relative;display:flex;align-items:flex-end;padding:16px;color:#fff;cursor:pointer;background-size:cover!important;background-position:center!important;direction:rtl}
+.slide.has-img:before{content:"";position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,.62),rgba(0,0,0,.05))}
+.slide .b-title{font-size:17px;font-weight:900;text-shadow:0 2px 8px #0003;position:relative;z-index:2}
+.slide .b-sub{font-size:12px;opacity:.95;margin-top:4px;text-shadow:0 1px 6px #0003;position:relative;z-index:2}
+.slide .b-emoji{position:absolute;left:16px;top:50%;transform:translateY(-50%);font-size:56px;opacity:.9}
+.slide.has-img .b-emoji{display:none}
+.stories{display:flex;gap:14px;overflow-x:auto;padding:12px 12px 10px;scrollbar-width:none;background:#fff;border-bottom:1px solid var(--pink-line)}
+.stories::-webkit-scrollbar{display:none}
+.story{flex:0 0 74px;text-align:center;background:none;padding:0}
+.story .ring{width:68px;height:68px;border-radius:50%;margin:0 auto 6px;padding:3px;background:linear-gradient(135deg,var(--pink),var(--pink-light));display:grid;place-items:center}
+.story .ring .in{width:100%;height:100%;border-radius:50%;overflow:hidden;display:grid;place-items:center;font-size:26px;color:var(--pink);background:#fff}
+.story .ring .in img{width:100%;height:100%;object-fit:cover;border-radius:50%}
+.story .nm{font-size:11px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:74px;margin:0 auto;display:block}
+.story .rt{font-size:9.5px;color:var(--pink);font-weight:800}
+main{padding:12px 12px 8px;max-width:1100px;margin:0 auto}
+.view{display:none;animation:fade .2s ease}
+.view.active{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.section-head{display:flex;align-items:center;justify-content:space-between;margin:16px 0 10px}
+.section-head h2{margin:0;font-size:16px;font-weight:900}
+.section-head .more{font-size:12px;color:var(--pink);font-weight:800}
+.card{background:#fff;border:1px solid var(--pink-line);border-radius:var(--r);padding:14px;margin-bottom:14px;box-shadow:var(--sh)}
+.imgbox{display:grid;place-items:center;font-size:38px;color:#fff;background:linear-gradient(135deg,var(--pink-light),var(--pink));overflow:hidden}
+.imgbox.sm{font-size:26px}.imgbox.lg{font-size:56px}
+.imgbox img{width:100%;height:100%;object-fit:cover;display:block}
+.grid-shops{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media(min-width:640px){.grid-shops{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(min-width:900px){.grid-shops{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.shop-card{background:#fff;border:1px solid var(--pink-line);border-radius:var(--r);overflow:hidden;display:flex;flex-direction:column;cursor:pointer}
+.shop-card .imgbox{height:118px}
+.shop-card .body{padding:10px;display:flex;flex-direction:column;gap:4px;flex:1}
+.shop-card .name{font-size:13px;font-weight:800;line-height:1.4}
+.shop-card .meta{font-size:11px;color:var(--muted);display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.shop-card .fee{font-size:11.5px;font-weight:800;color:var(--pink);margin-top:auto}
+.stars{color:var(--pink);font-size:11px;letter-spacing:1px}
+.circle-row{display:flex;gap:16px;overflow-x:auto;padding:4px 2px 12px;scrollbar-width:none}
+.circle-row::-webkit-scrollbar{display:none}
+.craft-circle{flex:0 0 92px;text-align:center;cursor:pointer}
+.craft-circle .avatar{width:84px;height:84px;border-radius:50%;margin:0 auto 8px;display:grid;place-items:center;font-size:34px;color:#fff;background:linear-gradient(135deg,var(--pink-light),var(--pink));border:3px solid var(--pink-light);box-shadow:var(--sh);overflow:hidden}
+.craft-circle .avatar img{width:100%;height:100%;object-fit:cover;border-radius:50%}
+.craft-circle .cname{font-size:12px;font-weight:800;line-height:1.35}
+.craft-circle .cjob{font-size:10.5px;color:var(--muted);margin-top:2px}
+.craft-circle .crate{font-size:10px;margin-top:3px}
+.market-item{display:flex;gap:12px;background:#fff;border:1px solid var(--pink-line);border-radius:var(--r);padding:10px;margin-bottom:10px;cursor:pointer;position:relative}
+.market-item .imgbox{width:92px;height:92px;border-radius:12px;flex:0 0 92px}
+.market-item .info{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
+.market-item .t{font-size:13.5px;font-weight:800;line-height:1.4}
+.market-item .p{font-size:15px;font-weight:900;color:var(--pink);margin-top:auto}
+.market-item .m{font-size:11px;color:var(--muted)}
+.addcart{position:absolute;top:6px;left:6px;width:30px;height:30px;border-radius:50%;background:var(--pink);color:#fff;font-size:19px;font-weight:900;line-height:1;display:grid;place-items:center;box-shadow:0 3px 10px rgba(217,138,133,.45);z-index:3}
+.filters{display:flex;gap:8px;overflow-x:auto;padding-bottom:10px;scrollbar-width:none}
+.filters::-webkit-scrollbar{display:none}
+.chip{flex:0 0 auto;border:1px solid var(--pink-line);background:#fff;color:var(--ink);padding:9px 16px;border-radius:999px;font-size:12.5px;font-weight:800}
+.chip.on{background:var(--pink);color:#fff;border-color:var(--pink)}
+#map{height:340px;border-radius:var(--r);border:1px solid var(--pink-line);z-index:1}
+.home-map{position:relative;isolation:isolate;z-index:1;margin:0 0 12px;border-radius:var(--r);overflow:hidden;border:1px solid var(--pink-line);height:150px;background:var(--pink-soft);box-shadow:var(--sh)}
+.home-map #homeMap{width:100%;height:100%}
+.home-map .hm-btn{position:absolute;top:8px;left:8px;z-index:500;width:34px;height:34px;border-radius:10px;background:#fffffff2;border:1px solid var(--pink-line);color:var(--pink);font-size:15px;display:grid;place-items:center;box-shadow:var(--sh)}
+.home-map.fs{position:fixed;inset:0;margin:0;height:100vh;height:100dvh;width:100vw;z-index:300;border-radius:0;border:0}
+.home-map.fs .hm-btn{top:calc(10px + env(safe-area-inset-top));width:42px;height:42px;font-size:18px}
+body.map-open{overflow:hidden}
+.leaflet-popup-content{font-family:inherit;direction:rtl;text-align:right}
+.pin-pink{font-size:22px;line-height:1}
+.locbar{display:flex;align-items:center;gap:10px;padding:10px 14px;background:var(--pink-soft);border:1px solid var(--pink-line);border-radius:var(--r);font-size:12.5px;margin-bottom:12px}
+.locbar .pin{color:var(--pink);font-size:16px}
+.locbar .txt{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.locbar button{border:1px solid var(--pink);color:var(--pink);background:#fff;border-radius:999px;padding:7px 13px;font-size:12px;font-weight:800}
+.table-wrap{overflow-x:auto;border:1px solid var(--pink-line);border-radius:var(--r)}
+table{width:100%;border-collapse:collapse;font-size:12.5px;min-width:620px}
+th,td{padding:11px 12px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}
+th{background:var(--pink-soft);font-weight:900;color:var(--pink);font-size:12px}
+tr:last-child td{border-bottom:0}
+.totals{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:12px}
+.totals .box{background:var(--pink-soft);border:1px solid var(--pink-line);border-radius:var(--r);padding:12px;text-align:center}
+.totals .box b{display:block;font-size:19px;color:var(--pink)}
+.totals .box span{font-size:11px;color:var(--muted)}
+.gallery-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+@media(min-width:640px){.gallery-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(min-width:900px){.gallery-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.gallery-item{border:1px solid var(--pink-line);border-radius:var(--r);overflow:hidden;background:#fff}
+.gallery-item .imgbox{height:130px}
+.gallery-item .cap{padding:9px 10px;font-size:12px;font-weight:800}
+.gallery-item .acts{display:flex;gap:6px;padding:0 10px 10px}
+.gallery-item .acts button{flex:1;border:1px solid var(--pink-line);border-radius:9px;padding:7px 0;font-size:11px;font-weight:800;color:var(--pink);background:var(--pink-soft)}
+.gallery-item .acts button.liked{background:var(--pink);color:#fff;border-color:var(--pink)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border-radius:12px;padding:13px 18px;font-weight:900;font-size:14px;background:var(--pink);color:#fff;width:100%}
+.btn.ghost{background:#fff;color:var(--pink);border:1.5px solid var(--pink)}
+.btn.soft{background:var(--pink-soft);color:var(--pink);border:1px solid var(--pink-line)}
+.btn.sm{padding:9px 14px;font-size:12.5px;width:auto;border-radius:10px}
+.btn-row{display:flex;gap:10px}.btn-row .btn{flex:1}
+#shade{position:fixed;inset:0;background:rgba(26,26,26,.42);z-index:90;opacity:0;pointer-events:none;transition:opacity .25s}
+#shade.on{opacity:1;pointer-events:auto}
+#sidebar{position:fixed;top:0;right:0;bottom:0;width:min(84vw,340px);z-index:100;background:#fff;transform:translateX(105%);transition:transform .28s cubic-bezier(.4,0,.2,1);display:flex;flex-direction:column;box-shadow:-10px 0 30px rgba(217,138,133,.22)}
+#sidebar.on{transform:translateX(0)}
+.sb-head{padding:18px 16px;background:linear-gradient(135deg,var(--pink-light),var(--pink));color:#fff;display:flex;align-items:center;gap:12px}
+.sb-head .avatar{width:54px;height:54px;border-radius:50%;background:#fff;color:var(--pink);display:grid;place-items:center;font-size:24px;font-weight:900;flex:0 0 54px;overflow:hidden}
+.sb-head .avatar img{width:100%;height:100%;object-fit:cover;border-radius:50%}
+.sb-head .who{flex:1;min-width:0}
+.sb-head .who b{display:block;font-size:15px}
+.sb-head .who small{font-size:11.5px;opacity:.9}
+.sb-list{flex:1;overflow:auto;padding:6px 0 20px}
+.sb-item{display:flex;align-items:center;gap:13px;padding:13px 17px;border-bottom:1px solid var(--line);font-size:14px;font-weight:700;width:100%;text-align:right}
+.sb-item .ic{width:38px;height:38px;border-radius:50%;background:var(--pink-soft);color:var(--pink);display:grid;place-items:center;font-size:18px;flex:0 0 38px}
+.sb-item .arw{margin-right:auto;color:var(--pink);font-size:18px}
+.sb-item.danger{color:var(--pink)}
+.sb-secs{padding:10px 12px 6px;border-bottom:1px solid var(--pink-line);max-height:230px;overflow:auto}
+.sb-secs .ttl{font-size:11.5px;font-weight:900;color:var(--muted);margin:0 4px 8px}
+.sb-sec{display:flex;align-items:center;gap:11px;width:100%;padding:7px 6px;border-radius:12px;text-align:right}
+.sb-sec .sc-img{width:42px;height:42px;border-radius:50%;flex:0 0 42px;display:grid;place-items:center;font-size:18px;color:#fff;background:linear-gradient(135deg,var(--pink-light),var(--pink));border:2px solid #fff;box-shadow:var(--sh);overflow:hidden}
+.sb-sec .sc-img img{width:100%;height:100%;object-fit:cover;border-radius:50%}
+.sb-sec .nm{flex:1;min-width:0;font-size:13px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bottomnav{position:fixed;bottom:0;left:0;right:0;z-index:80;background:#fff;border-top:1px solid var(--pink-line);display:grid;grid-template-columns:repeat(5,1fr);padding:7px 4px calc(7px + var(--sb));box-shadow:0 -4px 18px rgba(217,138,133,.12)}
+.bottomnav button{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:10px;font-weight:800;color:var(--muted);padding:4px 0;position:relative}
+.bottomnav button b{font-size:19px;font-weight:400;line-height:1}
+.bottomnav button.on{color:var(--pink)}
+.cart-badge{position:absolute;top:-2px;left:50%;margin-left:8px;background:var(--pink);color:#fff;font-size:9px;font-weight:900;min-width:16px;height:16px;border-radius:8px;display:grid;place-items:center;padding:0 4px;font-style:normal}
+.empty{text-align:center;color:var(--muted);padding:28px 12px;font-size:13px}
+.msg{min-height:20px;margin-top:8px;font-size:12.5px;font-weight:800}
+.msg.ok{color:var(--pink)}.msg.err{color:#D6336C}.msg.info{color:var(--muted)}
+.badge{display:inline-block;background:var(--pink-light);color:#fff;border-radius:999px;padding:3px 10px;font-size:10.5px;font-weight:900}
+.hr{height:1px;background:var(--pink-line);margin:14px 0}
+.kv{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid var(--line);font-size:13px}
+.kv:last-child{border-bottom:0}.kv span{color:var(--muted)}.kv b{font-weight:800}
+.review{border-bottom:1px solid var(--line);padding:11px 0}
+.review:last-child{border-bottom:0}
+.review .who{font-size:12.5px;font-weight:800}
+.review .txt{font-size:12.5px;color:var(--muted);margin-top:4px;line-height:1.7}
+.review .when{font-size:10.5px;color:#bbb;margin-top:4px}
+.star-input{display:flex;gap:6px;font-size:26px;color:#E8E8E8;margin-bottom:10px}
+.star-input span{cursor:pointer}.star-input span.on{color:var(--pink)}
+.admin-tabs{display:flex;gap:8px;overflow-x:auto;padding-bottom:12px;scrollbar-width:none}
+.admin-tabs::-webkit-scrollbar{display:none}
+.upload-box{border:2px dashed var(--pink-light);border-radius:var(--r);padding:16px;text-align:center;background:var(--pink-soft);cursor:pointer;margin-bottom:10px}
+.upload-box .up-ic{font-size:30px;display:block;margin-bottom:6px}
+.upload-box small{color:var(--muted);font-size:11.5px}
+.pv-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px}
+.pv{position:relative;border-radius:10px;overflow:hidden;border:1px solid var(--pink-line)}
+.pv img{width:100%;height:82px;object-fit:cover;display:block}
+.pv button{position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:var(--pink);color:#fff;font-size:13px;font-weight:900;line-height:1;display:grid;place-items:center}
+.img-strip{display:flex;gap:8px;overflow-x:auto;margin-bottom:14px;scrollbar-width:none}
+.img-strip::-webkit-scrollbar{display:none}
+.img-strip img{height:210px;border-radius:14px;object-fit:cover;flex:0 0 auto;border:1px solid var(--pink-line)}
+.other-input{display:none;margin-top:8px}
+.auth-gate{position:fixed;inset:0;z-index:200;display:none;background:linear-gradient(160deg,var(--pink-soft),var(--pink-light));align-items:center;justify-content:center;padding:20px;overflow:auto}
+.auth-card{background:#fff;border-radius:24px;padding:26px 20px;max-width:400px;width:100%;box-shadow:0 20px 60px rgba(217,138,133,.32);text-align:center}
+.auth-logo{width:66px;height:66px;border-radius:22px;background:var(--pink);color:#fff;font-size:34px;font-weight:900;display:grid;place-items:center;margin:0 auto 14px;box-shadow:0 8px 22px rgba(217,138,133,.4)}
+.auth-card h2{margin:0 0 6px;font-size:22px}
+.auth-card p{margin:0 0 18px;font-size:12.5px;color:var(--muted);line-height:1.8}
+.auth-card .btn{margin-bottom:10px}
+.auth-card label{text-align:right}
+.avatar-edit{position:relative;display:inline-block;flex:0 0 auto}
+.avatar-edit .av-circle{width:64px;height:64px;border-radius:50%;background:linear-gradient(135deg,var(--pink-light),var(--pink));color:#fff;display:grid;place-items:center;font-size:26px;font-weight:900;overflow:hidden}
+.avatar-edit .av-circle img{width:100%;height:100%;object-fit:cover;border-radius:50%}
+.avatar-edit .cam{position:absolute;bottom:-2px;left:-2px;width:28px;height:28px;border-radius:50%;background:var(--pink);color:#fff;display:grid;place-items:center;font-size:13px;border:2px solid #fff}
+.rate-box{background:var(--pink-soft);border:1px solid var(--pink-line);border-radius:var(--r);padding:12px;text-align:center;margin-bottom:12px}
+.rate-box .rt{font-size:12.5px;font-weight:900;color:var(--pink);margin-bottom:8px}
+.rate-stars{display:flex;justify-content:center;gap:6px;font-size:28px;color:#E8E8E8}
+.rate-stars span{cursor:pointer;line-height:1}
+.rate-stars span.on{color:var(--pink)}
+.rate-avg{font-size:11.5px;color:var(--muted);font-weight:800;margin-top:6px}
+.price-tag{display:inline-block;background:#FFF4E5;color:#B26A00;border-radius:999px;padding:2px 9px;font-size:10.5px;font-weight:900}
+.cart-row{display:flex;gap:12px;align-items:center;border:1px solid var(--pink-line);border-radius:var(--r);padding:10px;margin-bottom:10px;background:#fff}
+.cart-row .imgbox{width:64px;height:64px;border-radius:10px;flex:0 0 64px;font-size:24px}
+.cart-row .info{flex:1;min-width:0}
+.cart-row .t{font-size:13px;font-weight:800;line-height:1.4}
+.cart-row .p{font-size:13px;font-weight:900;color:var(--pink);margin-top:3px}
+.qty{display:flex;align-items:center;gap:8px}
+.qty button{width:28px;height:28px;border-radius:8px;background:var(--pink-soft);color:var(--pink);font-weight:900;font-size:15px;display:grid;place-items:center}
+.qty b{font-size:13px;min-width:18px;text-align:center}
+.install-bar{position:fixed;left:12px;right:12px;bottom:calc(82px + var(--sb));z-index:150;background:var(--pink-soft);border:1px solid var(--pink-line);border-radius:14px;padding:10px 12px;display:flex;align-items:center;gap:10px;box-shadow:0 6px 20px rgba(217,138,133,.22);font-size:12.5px;font-weight:800;color:var(--pink)}
+.install-bar button.go{background:var(--pink);color:#fff;border-radius:10px;padding:8px 14px;font-weight:900;font-size:12px}
+.install-bar button.no{color:var(--pink);font-size:16px;padding:0 4px}
+.search-group{margin-bottom:14px}
+.search-group h3{margin:0 0 8px;font-size:13px;color:var(--pink);font-weight:900}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <button class="icon-btn" onclick="App.openSidebar()" aria-label="menu">☰</button>
+  <div class="logo" id="siteName">بنيان<small>BUNYAN</small></div>
+  <button class="icon-btn" id="langBtn" onclick="App.toggleLang()" aria-label="language">EN</button>
+  <button class="top-avatar" id="topAvatar" onclick="App.go('profile')">ب</button>
+</header>
+
+<div class="searchbar">
+  <input id="q" placeholder="ابحث في الأقسام والحرفيين والمنتجات والخدمات…" autocomplete="off" oninput="App.search(this.value)">
+  <button class="clr" onclick="App.clearSearch()" aria-label="clear">✕</button>
+</div>
+
+<div class="slider" id="sliderWrap"><div class="slider-track" id="sliderTrack"></div></div>
+<div class="stories" id="stories"></div>
+
+<main>
+  <section id="view-home" class="view active">
+    <div class="home-map" id="homeMapWrap">
+      <div id="homeMap"></div>
+      <button class="hm-btn" id="homeMapBtn" onclick="MapView.toggleHomeFs()" title="ملء الشاشة">⛶</button>
+    </div>
+    <div class="locbar">
+      <span class="pin">📍</span>
+      <span class="txt" id="locText">جارٍ تحديد موقعك…</span>
+      <button onclick="Geo.refresh()">تحديث</button>
+    </div>
+    <div class="section-head"><h2 data-i18n="craftsmen">الحرفيون</h2><button class="more" onclick="App.go('craftsmen')">عرض الكل ‹</button></div>
+    <div class="circle-row" id="homeCrafts"></div>
+    <div class="section-head"><h2 data-i18n="nearShops">محلات قريبة منك</h2><button class="more" onclick="App.go('shops')">عرض الكل ‹</button></div>
+    <div class="grid-shops" id="homeShops"></div>
+    <div class="section-head"><h2 data-i18n="photos">صور اليوم</h2><button class="more" onclick="App.go('photos')">عرض الكل ‹</button></div>
+    <div class="gallery-grid" id="homePhotos"></div>
+    <div class="section-head"><h2 data-i18n="market">سوق بنيان</h2><button class="more" onclick="App.go('market')">عرض الكل ‹</button></div>
+    <div id="homeMarket"></div>
+  </section>
+
+  <section id="view-shops" class="view">
+    <div class="section-head"><h2 data-i18n="shops">المحلات التجارية</h2><span class="badge" id="shopsCount"></span></div>
+    <div class="filters" id="shopFilters"></div>
+    <div class="grid-shops" id="shopsGrid"></div>
+  </section>
+
+  <section id="view-craftsmen" class="view">
+    <div class="section-head"><h2 data-i18n="craftsmen">الحرفيون</h2><span class="badge" id="craftsCount"></span></div>
+    <div class="circle-row" id="craftsRow"></div>
+    <div class="card">
+      <h3 style="margin:0 0 12px;font-size:15px">إضافة حرفي جديد</h3>
+      <label>الاسم</label><input id="cfName" placeholder="اسم الحرفي" autocomplete="off">
+      <div style="height:10px"></div>
+      <label>المهنة / التخصص</label>
+      <select id="cfJob" onchange="document.getElementById('cfJobOther').style.display=(this.value==='other'?'block':'none')">
+        <option value="نجار">نجار</option><option value="سباك">سباك</option><option value="كهربائي">كهربائي</option>
+        <option value="دهان وديكور">دهان وديكور</option><option value="بلاط وسيراميك">بلاط وسيراميك</option>
+        <option value="ألمنيوم وزجاج">ألمنيوم وزجاج</option><option value="تكييف وتبريد">تكييف وتبريد</option>
+        <option value="حدادة">حدادة</option><option value="other">أخرى — اكتب تخصصك</option>
+      </select>
+      <input id="cfJobOther" class="other-input" placeholder="اكتب تخصصك…">
+      <div style="height:10px"></div>
+      <label>الهاتف</label><input id="cfPhone" type="tel" placeholder="05xxxxxxxx">
+      <div style="height:10px"></div>
+      <label>السعر / يبدأ من (دولار)</label><input id="cfPrice" type="number" step="1" placeholder="مثال: 20">
+      <div style="height:10px"></div>
+      <label>العنوان</label><input id="cfAddress" placeholder="الحي / الشارع">
+      <div style="height:10px"></div>
+      <label>الوصف</label><textarea id="cfDesc" placeholder="خبرة، خدمات، أسعار…"></textarea>
+      <div style="height:12px"></div>
+      <label>صورة البروفايل</label>
+      <div class="upload-box" onclick="document.getElementById('cfAvatarFile').click()">
+        <span class="up-ic">🧑‍🔧</span><div style="font-weight:800;font-size:13px">أضف صورة بروفايل</div>
+        <small>تظهر دائرية في قسم الحرفيين</small>
+      </div>
+      <input type="file" id="cfAvatarFile" accept="image/*" style="display:none" onchange="App.pickCraftAvatar(this)">
+      <div id="cfAvatarPrev" class="pv-grid" style="display:none"></div>
+      <div style="height:12px"></div>
+      <label>صورك وأعمالك</label>
+      <div class="upload-box" onclick="document.getElementById('cfFiles').click()">
+        <span class="up-ic">📷</span><div style="font-weight:800;font-size:13px">أضف صورًا</div>
+        <small>صورة أو أكثر — بلا حد للعدد</small>
+      </div>
+      <input type="file" id="cfFiles" accept="image/*" multiple style="display:none" onchange="App.pickImages('craft',this)">
+      <div id="cfPrev" class="pv-grid" style="display:none"></div>
+      <div style="height:12px"></div>
+      <button class="btn" onclick="App.addCraftsman()">حفظ الحرفي</button>
+      <div class="msg" id="cfMsg"></div>
+    </div>
+  </section>
+
+  <section id="view-market" class="view">
+    <div class="section-head"><h2 data-i18n="market">سوق بنيان</h2><span class="badge" id="marketCount"></span></div>
+    <div class="card" style="padding:10px"><div class="filters" id="marketFilters"></div></div>
+    <div class="card">
+      <h3 style="margin:0 0 12px;font-size:15px">أضف إعلانك في السوق</h3>
+      <label>عنوان الإعلان</label><input id="adTitle" placeholder="ماذا تبيع؟" autocomplete="off">
+      <div style="height:10px"></div>
+      <div style="display:flex;gap:10px">
+        <div style="flex:1"><label>السعر (دولار)</label><input id="adPrice" type="number" step="1" placeholder="100"></div>
+        <div style="flex:1"><label>الهاتف</label><input id="adPhone" type="tel" placeholder="05xxxxxxxx"></div>
+      </div>
+      <div style="height:10px"></div>
+      <label>الموقع (الحي / العنوان)</label><input id="adLoc" placeholder="مثال: حي النزهة">
+      <div style="height:10px"></div>
+      <label>التصنيف</label>
+      <select id="adCat" onchange="document.getElementById('adCatOther').style.display=(this.value==='other'?'block':'none')">
+        <option value="furniture">أثاث</option><option value="electronics">إلكترونيات</option>
+        <option value="appliances">أجهزة</option><option value="sports">رياضة</option>
+        <option value="services">خدمات</option><option value="other">أخرى — اكتب التخصص</option>
+      </select>
+      <input id="adCatOther" class="other-input" placeholder="اكتب التخصص…">
+      <div style="height:10px"></div>
+      <label>صور الإعلان</label>
+      <div class="upload-box" onclick="document.getElementById('adFiles').click()">
+        <span class="up-ic">📷</span><div style="font-weight:800;font-size:13px">أضف صورًا</div>
+        <small>صورة أو أكثر — بلا حد للعدد</small>
+      </div>
+      <input type="file" id="adFiles" accept="image/*" multiple style="display:none" onchange="App.pickImages('ad',this)">
+      <div id="adPrev" class="pv-grid" style="display:none"></div>
+      <div style="height:12px"></div>
+      <button class="btn" onclick="App.addUserAd()">نشر الإعلان</button>
+      <div class="msg" id="adMsg"></div>
+    </div>
+    <div id="marketList"></div>
+  </section>
+
+  <section id="view-photos" class="view">
+    <div class="section-head"><h2 data-i18n="photos">صور اليوم</h2><span class="badge" id="photosCount"></span></div>
+    <div class="card" style="padding:10px;font-size:12px;color:var(--muted);line-height:1.8">صور مجانية للتنزيل — يضيفها المدير يوميًا. اضغط «تنزيل» لحفظ الصورة على جهازك.</div>
+    <div class="gallery-grid" id="photosGrid"></div>
+  </section>
+
+  <section id="view-trends" class="view">
+    <div class="section-head"><h2 data-i18n="trends">ترندات بنيان</h2></div>
+    <div id="trendsBody"></div>
+  </section>
+
+  <section id="view-cart" class="view">
+    <div class="section-head"><h2 data-i18n="cart">سلة المشتريات</h2><span class="badge" id="cartCount"></span></div>
+    <div id="cartBody"></div>
+  </section>
+
+  <section id="view-nearby" class="view">
+    <div class="section-head"><h2>الأماكن القريبة</h2></div>
+    <div class="filters" id="nearbyFilters"></div>
+    <div id="map"></div>
+    <div style="height:14px"></div>
+    <div id="nearbyList"></div>
+  </section>
+
+  <section id="view-orders" class="view">
+    <div class="section-head"><h2>سجل الطلبات</h2></div>
+    <div class="totals">
+      <div class="box"><b id="ordCount">0</b><span>عدد الطلبات</span></div>
+      <div class="box"><b id="ordSum">0</b><span>مجموع المبالغ</span></div>
+    </div>
+    <div class="card">
+      <div style="display:flex;gap:10px">
+        <div style="flex:1"><label>الاسم</label><input id="oName" placeholder="اسم العميل"></div>
+        <div style="flex:1"><label>الهاتف</label><input id="oPhone" type="tel" placeholder="05xxxxxxxx"></div>
+      </div>
+      <div style="height:10px"></div>
+      <label>التفاصيل</label><textarea id="oDetails" placeholder="وصف الطلب"></textarea>
+      <div style="height:10px"></div>
+      <div style="display:flex;gap:10px">
+        <div style="flex:1"><label>المبلغ</label><input id="oAmount" type="number" step="0.01" placeholder="0.00"></div>
+        <div style="flex:1"><label>ملاحظات</label><input id="oNotes" placeholder="اختياري"></div>
+      </div>
+      <div style="height:12px"></div>
+      <button class="btn" id="oSave" onclick="App.saveOrder()">حفظ الطلب</button>
+      <button class="btn ghost" style="margin-top:8px" onclick="App.resetOrder()">إفراغ الحقول</button>
+      <div class="msg" id="oMsg"></div>
+    </div>
+    <div class="table-wrap">
+      <table><thead><tr><th>الاسم</th><th>الهاتف</th><th>التفاصيل</th><th>المبلغ</th><th>التاريخ</th><th>ملاحظات</th><th></th></tr></thead>
+      <tbody id="ordersBody"></tbody></table>
+    </div>
+  </section>
+
+  <section id="view-profile" class="view">
+    <div class="section-head"><h2>حسابي</h2></div>
+    <div class="card" id="profileCard"></div>
+    <div class="section-head"><h2>إعلاناتي في السوق</h2><span class="badge" id="myAdsCount"></span></div>
+    <div id="myAdsList"></div>
+    <div class="section-head"><h2>ملفاتي كحرفي</h2><span class="badge" id="myCraftsCount"></span></div>
+    <div id="myCraftsList"></div>
+  </section>
+
+  <section id="view-settings" class="view">
+    <div class="section-head"><h2>الإعدادات</h2></div>
+    <div class="card">
+      <label>المدينة</label>
+      <select id="setCity" onchange="Geo.setCity(this.value)">
+        <option value="">— اختر مدينتك —</option>
+        <option value="talabya">تل أبيض</option><option value="raqqa">الرقة</option>
+        <option value="aleppo">حلب</option><option value="damascus">دمشق</option>
+      </select>
+      <div class="hr"></div>
+      <div class="kv"><span>العملة الحالية</span><b id="setCurrency">—</b></div>
+      <div class="kv"><span>الموقع</span><b id="setLoc">—</b></div>
+      <div class="kv"><span>اللغة</span><b id="setLang">العربية</b></div>
+      <div class="hr"></div>
+      <button class="btn soft" onclick="Geo.refresh()">تحديث موقعي</button>
+      <button class="btn soft" style="margin-top:10px" onclick="App.toggleLang()">تغيير اللغة</button>
+      <button class="btn soft" style="margin-top:10px" onclick="PWA.install()">📲 تثبيت التطبيق على الهاتف</button>
+      <button class="btn ghost" style="margin-top:10px" onclick="App.go('admin')">لوحة المدير</button>
+    </div>
+  </section>
+
+  <section id="view-admin" class="view">
+    <div class="section-head"><h2>لوحة المدير</h2></div>
+    <div class="card" id="adminLogin">
+      <label>كلمة السر</label><input id="adminPass" type="password" placeholder="••••••">
+      <div style="height:12px"></div>
+      <button class="btn" onclick="Admin.login()">دخول</button>
+      <div class="msg" id="adminMsg"></div>
+    </div>
+    <div id="adminPanel" style="display:none">
+      <div class="totals">
+        <div class="box"><b id="adShops">0</b><span>المحلات</span></div>
+        <div class="box"><b id="adCrafts">0</b><span>الحرفيون</span></div>
+        <div class="box"><b id="adMarket">0</b><span>الإعلانات</span></div>
+        <div class="box"><b id="adOrders">0</b><span>الطلبات</span></div>
+      </div>
+      <div class="admin-tabs" id="adminTabs"></div>
+      <div id="adminBody"></div>
+      <button class="btn ghost" style="margin-top:16px" onclick="Admin.logout()">تسجيل الخروج</button>
+    </div>
+  </section>
+
+  <section id="view-search" class="view"><div id="searchResults"></div></section>
+  <section id="view-section" class="view"><div id="sectionDetail"></div></section>
+  <section id="view-shop" class="view"><div id="shopDetail"></div></section>
+  <section id="view-craft" class="view"><div id="craftDetail"></div></section>
+  <section id="view-ad" class="view"><div id="adDetail"></div></section>
+</main>
+
+<div id="shade" onclick="App.closeSidebar()"></div>
+<aside id="sidebar">
+  <div class="sb-head">
+    <div class="avatar" id="sbAvatar">ب</div>
+    <div class="who"><b id="sbName">مرحبًا بك</b><small id="sbCity">حدّد مدينتك</small></div>
+    <button class="icon-btn" style="background:#ffffff33;color:#fff" onclick="App.closeSidebar()">×</button>
+  </div>
+  <div class="sb-secs" id="sbSections"></div>
+  <div class="sb-list">
+    <button class="sb-item" onclick="App.go('nearby')"><span class="ic">🗺️</span>الخريطة<span class="arw">‹</span></button>
+    <button class="sb-item" onclick="App.go('admin')"><span class="ic">🔐</span>لوحة تحكم المدير<span class="arw">‹</span></button>
+    <button class="sb-item" onclick="App.contact()"><span class="ic">💬</span>تواصل معنا<span class="arw">‹</span></button>
+    <button class="sb-item" onclick="App.go('profile')"><span class="ic">👤</span>بروفايل المشترك<span class="arw">‹</span></button>
+    <button class="sb-item" onclick="App.go('home')"><span class="ic">⌂</span>الرئيسية<span class="arw">‹</span></button>
+    <button class="sb-item" onclick="App.go('shops')"><span class="ic">🏪</span>المحلات<span class="arw">‹</span></button>
+    <button class="sb-item" onclick="App.go('craftsmen')"><span class="ic">👷</span>الحرفيون<span class="arw">‹</span></button>
+    <button class="sb-item" onclick="App.go('market')"><span class="ic">🛍️</span>سوق بنيان<span class="arw">‹</span></button>
+    <button class="sb-item" onclick="App.go('photos')"><span class="ic">🖼️</span>صور اليوم<span class="arw">‹</span></button>
+    <button class="sb-item" onclick="App.go('trends')"><span class="ic">🔥</span>ترندات<span class="arw">‹</span></button>
+    <button class="sb-item" onclick="App.go('cart')"><span class="ic">🛒</span>السلة<span class="arw">‹</span></button>
+    <button class="sb-item" onclick="App.go('orders')"><span class="ic">🧾</span>الطلبات<span class="arw">‹</span></button>
+    <button class="sb-item" onclick="App.go('settings')"><span class="ic">⚙️</span>الإعدادات<span class="arw">‹</span></button>
+    <button class="sb-item danger" onclick="App.logout()"><span class="ic">↩</span>تسجيل الخروج<span class="arw">‹</span></button>
+  </div>
+</aside>
+
+<nav class="bottomnav">
+  <button data-tab="home" class="on" onclick="App.go('home')"><b>⌂</b><span data-i18n="home">الرئيسية</span></button>
+  <button data-tab="market" onclick="App.go('market')"><b>🛍️</b><span data-i18n="market">السوق</span></button>
+  <button data-tab="photos" onclick="App.go('photos')"><b>🖼️</b><span data-i18n="photos">صور اليوم</span></button>
+  <button data-tab="trends" onclick="App.go('trends')"><b>🔥</b><span data-i18n="trends">ترندات</span></button>
+  <button data-tab="cart" onclick="App.go('cart')"><b>🛒</b><span data-i18n="cart">السلة</span><i class="cart-badge" id="cartBadge" style="display:none">0</i></button>
+</nav>
+
+<div id="authGate" class="auth-gate">
+  <div class="auth-card">
+    <div class="auth-logo">ب</div>
+    <h2>بنيان</h2>
+    <p>سجّل بالبريد الإلكتروني لتنشر صورك وتشارك تخصصك،<br>أو تابع كزائر للمشاهدة فقط.</p>
+    <button class="btn" onclick="Auth.showForm('register')">📧 التسجيل بالبريد الإلكتروني</button>
+    <button class="btn ghost" onclick="Auth.guest()">👁 المشاهدة كزائر</button>
+    <div id="authForm" style="display:none;margin-top:16px;text-align:right"></div>
+  </div>
+</div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="/core.js"></script>
+<script src="/app.js"></script>
+<script src="/fix.js"></script></body>
+</html>

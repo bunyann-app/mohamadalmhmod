@@ -1,0 +1,8 @@
+name = "mohamadalmhmod"
+pages_build_output_dir = "."
+compatibility_date = "2026-12-16"
+
+# ربط قاعدة التخزين — يجب أن يبقى موجوداً في كل نشر
+[[kv_namespaces]]
+binding = "DATA"
+id = "8c95db3ca0364749ace1142df51856ae"
